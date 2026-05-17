@@ -1,0 +1,211 @@
+{
+  "name": "Leave Request",
+  "module": "Custom Helpdesk",
+  "doctype": "DocType",
+  "is_submittable": 1,
+  "track_changes": 1,
+  "title_field": "full_name",
+  "naming_rule": "Expression",
+  "autoname": "format:LR-{YYYY}-{#####}",
+  "fields": [
+    {
+      "fieldname": "section_requester",
+      "fieldtype": "Section Break",
+      "label": "Data Karyawan"
+    },
+    {
+      "fieldname": "employee",
+      "fieldtype": "Link",
+      "options": "Employee",
+      "label": "Karyawan",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "full_name",
+      "fieldtype": "Data",
+      "label": "Nama Lengkap",
+      "fetch_from": "employee.employee_name",
+      "read_only": 1
+    },
+    {
+      "fieldname": "department",
+      "fieldtype": "Link",
+      "options": "Department",
+      "label": "Departemen",
+      "fetch_from": "employee.department",
+      "read_only": 1
+    },
+    {
+      "fieldname": "col_break_1",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "manager",
+      "fieldtype": "Link",
+      "options": "Employee",
+      "label": "Atasan Langsung",
+      "fetch_from": "employee.reports_to",
+      "read_only": 1
+    },
+    {
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "label": "Status",
+      "options": "Draft\nPending Approval\nApproved\nRejected\nCancelled",
+      "default": "Draft",
+      "read_only": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1
+    },
+    {
+      "fieldname": "section_leave_detail",
+      "fieldtype": "Section Break",
+      "label": "Detail Permohonan"
+    },
+    {
+      "fieldname": "leave_type",
+      "fieldtype": "Select",
+      "label": "Jenis Cuti / Izin",
+      "options": "\nCuti Tahunan\nCuti Sakit\nCuti Melahirkan\nCuti Duka / Bereavement Leave\nCuti Besar\nIzin Terlambat\nIzin Pulang Lebih Awal\nIzin Tidak Hadir\nCuti Menikah\nCuti Menemani Istri Melahirkan\nCuti Haji / Ibadah\nLainnya",
+      "reqd": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1
+    },
+    {
+      "fieldname": "from_date",
+      "fieldtype": "Date",
+      "label": "Dari Tanggal",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "to_date",
+      "fieldtype": "Date",
+      "label": "Sampai Tanggal",
+      "reqd": 1
+    },
+    {
+      "fieldname": "total_days",
+      "fieldtype": "Float",
+      "label": "Total Hari",
+      "read_only": 1,
+      "precision": 1
+    },
+    {
+      "fieldname": "col_break_2",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "is_half_day",
+      "fieldtype": "Check",
+      "label": "Setengah Hari"
+    },
+    {
+      "fieldname": "half_day_date",
+      "fieldtype": "Date",
+      "label": "Tanggal Setengah Hari",
+      "depends_on": "eval:doc.is_half_day==1",
+      "mandatory_depends_on": "eval:doc.is_half_day==1"
+    },
+    {
+      "fieldname": "half_day_session",
+      "fieldtype": "Select",
+      "label": "Sesi",
+      "options": "\nPagi (08:00 - 12:00)\nSiang (13:00 - 17:00)",
+      "depends_on": "eval:doc.is_half_day==1"
+    },
+    {
+      "fieldname": "remaining_balance",
+      "fieldtype": "Float",
+      "label": "Sisa Kuota Cuti",
+      "read_only": 1,
+      "description": "Sisa cuti tahunan yang tersedia"
+    },
+    {
+      "fieldname": "section_reason",
+      "fieldtype": "Section Break",
+      "label": "Alasan & Pendelegasian"
+    },
+    {
+      "fieldname": "reason",
+      "fieldtype": "Small Text",
+      "label": "Alasan / Keterangan",
+      "reqd": 1
+    },
+    {
+      "fieldname": "contact_during_leave",
+      "fieldtype": "Data",
+      "label": "Nomor Kontak Darurat"
+    },
+    {
+      "fieldname": "col_break_3",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "delegate_to",
+      "fieldtype": "Link",
+      "options": "Employee",
+      "label": "Delegasi Pekerjaan Kepada"
+    },
+    {
+      "fieldname": "attachment",
+      "fieldtype": "Attach",
+      "label": "Surat Keterangan / Lampiran",
+      "description": "Wajib untuk cuti sakit > 2 hari"
+    },
+    {
+      "fieldname": "section_approval",
+      "fieldtype": "Section Break",
+      "label": "Approval"
+    },
+    {
+      "fieldname": "approval_notes",
+      "fieldtype": "Small Text",
+      "label": "Catatan Atasan",
+      "read_only": 1
+    },
+    {
+      "fieldname": "approved_by",
+      "fieldtype": "Link",
+      "options": "User",
+      "label": "Diproses Oleh",
+      "read_only": 1
+    },
+    {
+      "fieldname": "approval_date",
+      "fieldtype": "Datetime",
+      "label": "Tanggal Keputusan",
+      "read_only": 1
+    },
+    {
+      "fieldname": "hr_notes",
+      "fieldtype": "Small Text",
+      "label": "Catatan HR",
+      "read_only": 1,
+      "description": "Diisi oleh HR setelah approval"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Employee",
+      "read": 1, "write": 1, "create": 1, "submit": 1,
+      "permlevel": 0
+    },
+    {
+      "role": "Department Manager",
+      "read": 1, "write": 1, "submit": 1, "cancel": 1,
+      "permlevel": 0
+    },
+    {
+      "role": "HR Manager",
+      "read": 1, "write": 1, "submit": 1, "cancel": 1, "delete": 1, "report": 1,
+      "permlevel": 0
+    },
+    {
+      "role": "System Manager",
+      "read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1, "delete": 1,
+      "permlevel": 0
+    }
+  ]
+}

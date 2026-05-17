@@ -1,0 +1,162 @@
+{% extends "templates/web.html" %}
+
+{% block title %}Helpdesk Portal{% endblock %}
+
+{% block page_content %}
+<div class="helpdesk-portal container" style="max-width:960px; margin:0 auto; padding:2rem 1rem;">
+
+  <h1 style="font-size:1.75rem; font-weight:600; margin-bottom:0.25rem;">
+    Selamat datang, {{ frappe.session.user.split("@")[0].title() }}
+  </h1>
+  <p style="color:#6c757d; margin-bottom:2rem;">Portal Pengajuan & Permohonan Karyawan</p>
+
+  <!-- Quick Action Cards -->
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:1rem; margin-bottom:2.5rem;">
+
+    <a href="/app/asset-loan-request/new-asset-loan-request"
+       style="text-decoration:none; background:#fff; border:1px solid #e2e6ea; border-radius:10px;
+              padding:1.25rem; display:flex; align-items:flex-start; gap:1rem;
+              transition:box-shadow .15s; box-shadow:0 1px 3px rgba(0,0,0,.06);"
+       onmouseover="this.style.boxShadow='0 4px 14px rgba(0,0,0,.1)'"
+       onmouseout="this.style.boxShadow='0 1px 3px rgba(0,0,0,.06)'">
+      <div style="font-size:2rem;">🔧</div>
+      <div>
+        <div style="font-weight:600; font-size:1rem;">Pinjam Alat / Kendaraan</div>
+        <div style="font-size:.85rem; color:#6c757d; margin-top:.25rem;">
+          Ajukan peminjaman aset perusahaan
+        </div>
+      </div>
+    </a>
+
+    <a href="/app/room-booking-request/new-room-booking-request"
+       style="text-decoration:none; background:#fff; border:1px solid #e2e6ea; border-radius:10px;
+              padding:1.25rem; display:flex; align-items:flex-start; gap:1rem;
+              transition:box-shadow .15s; box-shadow:0 1px 3px rgba(0,0,0,.06);"
+       onmouseover="this.style.boxShadow='0 4px 14px rgba(0,0,0,.1)'"
+       onmouseout="this.style.boxShadow='0 1px 3px rgba(0,0,0,.06)'">
+      <div style="font-size:2rem;">🏢</div>
+      <div>
+        <div style="font-weight:600; font-size:1rem;">Booking Ruang / Zoom</div>
+        <div style="font-size:.85rem; color:#6c757d; margin-top:.25rem;">
+          Reservasi meeting room atau akun Zoom
+        </div>
+      </div>
+    </a>
+
+    <a href="/app/leave-request/new-leave-request"
+       style="text-decoration:none; background:#fff; border:1px solid #e2e6ea; border-radius:10px;
+              padding:1.25rem; display:flex; align-items:flex-start; gap:1rem;
+              transition:box-shadow .15s; box-shadow:0 1px 3px rgba(0,0,0,.06);"
+       onmouseover="this.style.boxShadow='0 4px 14px rgba(0,0,0,.1)'"
+       onmouseout="this.style.boxShadow='0 1px 3px rgba(0,0,0,.06)'">
+      <div style="font-size:2rem;">🌴</div>
+      <div>
+        <div style="font-weight:600; font-size:1rem;">Pengajuan Cuti / Izin</div>
+        <div style="font-size:.85rem; color:#6c757d; margin-top:.25rem;">
+          Ajukan cuti tahunan, sakit, atau izin
+        </div>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- Recent Requests Table -->
+  <h2 style="font-size:1.2rem; font-weight:600; margin-bottom:1rem;">Pengajuan Terbaru Saya</h2>
+  <div id="recent-requests">
+    <p style="color:#adb5bd;">Memuat data…</p>
+  </div>
+
+</div>
+
+<script>
+frappe.ready(function () {
+    // Ambil semua request user saat ini
+    const user = frappe.session.user;
+
+    Promise.all([
+        frappe.call({
+            method: "frappe.client.get_list",
+            args: {
+                doctype: "Asset Loan Request",
+                filters: [["owner", "=", user]],
+                fields: ["name", "asset_type", "status", "loan_start_date", "modified"],
+                limit: 5,
+                order_by: "modified desc",
+            }
+        }),
+        frappe.call({
+            method: "frappe.client.get_list",
+            args: {
+                doctype: "Room Booking Request",
+                filters: [["owner", "=", user]],
+                fields: ["name", "title", "status", "booking_date", "modified"],
+                limit: 5,
+                order_by: "modified desc",
+            }
+        }),
+        frappe.call({
+            method: "frappe.client.get_list",
+            args: {
+                doctype: "Leave Request",
+                filters: [["owner", "=", user]],
+                fields: ["name", "leave_type", "status", "from_date", "modified"],
+                limit: 5,
+                order_by: "modified desc",
+            }
+        }),
+    ]).then(([alr, rbr, lr]) => {
+        const all = [
+            ...(alr.message || []).map(d => ({ ...d, _type: "Peminjaman Aset", _title: d.asset_type, _date: d.loan_start_date, _link: `/app/asset-loan-request/${d.name}` })),
+            ...(rbr.message || []).map(d => ({ ...d, _type: "Booking Ruang", _title: d.title, _date: d.booking_date, _link: `/app/room-booking-request/${d.name}` })),
+            ...(lr.message || []).map(d => ({ ...d, _type: "Cuti / Izin", _title: d.leave_type, _date: d.from_date, _link: `/app/leave-request/${d.name}` })),
+        ].sort((a, b) => (b.modified > a.modified ? 1 : -1)).slice(0, 12);
+
+        if (!all.length) {
+            document.getElementById("recent-requests").innerHTML =
+                '<p style="color:#adb5bd;">Belum ada pengajuan.</p>';
+            return;
+        }
+
+        const statusColor = {
+            "Draft": "#6c757d",
+            "Pending Approval": "#fd7e14",
+            "Approved": "#28a745",
+            "Rejected": "#dc3545",
+            "Returned": "#007bff",
+            "Cancelled": "#6c757d",
+        };
+
+        const rows = all.map(d => `
+            <tr>
+              <td><a href="${d._link}" style="font-weight:500;">${d.name}</a></td>
+              <td>${d._type}</td>
+              <td>${d._title || '-'}</td>
+              <td>${d._date || '-'}</td>
+              <td>
+                <span style="
+                  background:${statusColor[d.status] || '#6c757d'}22;
+                  color:${statusColor[d.status] || '#6c757d'};
+                  padding:.2rem .65rem; border-radius:999px; font-size:.8rem; font-weight:600;
+                ">${d.status}</span>
+              </td>
+            </tr>
+        `).join("");
+
+        document.getElementById("recent-requests").innerHTML = `
+            <table style="width:100%; border-collapse:collapse; font-size:.9rem;">
+              <thead>
+                <tr style="border-bottom:2px solid #dee2e6;">
+                  <th style="text-align:left; padding:.5rem .75rem; font-weight:600;">No. Dokumen</th>
+                  <th style="text-align:left; padding:.5rem .75rem; font-weight:600;">Tipe</th>
+                  <th style="text-align:left; padding:.5rem .75rem; font-weight:600;">Detail</th>
+                  <th style="text-align:left; padding:.5rem .75rem; font-weight:600;">Tanggal</th>
+                  <th style="text-align:left; padding:.5rem .75rem; font-weight:600;">Status</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+        `;
+    });
+});
+</script>
+{% endblock %}

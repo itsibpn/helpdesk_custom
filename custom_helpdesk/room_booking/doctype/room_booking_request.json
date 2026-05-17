@@ -1,0 +1,199 @@
+{
+  "name": "Room Booking Request",
+  "module": "Custom Helpdesk",
+  "doctype": "DocType",
+  "is_submittable": 1,
+  "track_changes": 1,
+  "title_field": "title",
+  "naming_rule": "Expression",
+  "autoname": "format:RBR-{YYYY}-{#####}",
+  "fields": [
+    {
+      "fieldname": "section_requester",
+      "fieldtype": "Section Break",
+      "label": "Data Pemohon"
+    },
+    {
+      "fieldname": "employee",
+      "fieldtype": "Link",
+      "options": "Employee",
+      "label": "Karyawan",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "full_name",
+      "fieldtype": "Data",
+      "label": "Nama Lengkap",
+      "fetch_from": "employee.employee_name",
+      "read_only": 1
+    },
+    {
+      "fieldname": "department",
+      "fieldtype": "Link",
+      "options": "Department",
+      "label": "Departemen",
+      "fetch_from": "employee.department",
+      "read_only": 1
+    },
+    {
+      "fieldname": "col_break_1",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "label": "Status",
+      "options": "Draft\nPending Approval\nApproved\nRejected\nCancelled",
+      "default": "Draft",
+      "read_only": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1
+    },
+    {
+      "fieldname": "title",
+      "fieldtype": "Data",
+      "label": "Judul Agenda",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "section_booking",
+      "fieldtype": "Section Break",
+      "label": "Detail Peminjaman"
+    },
+    {
+      "fieldname": "booking_type",
+      "fieldtype": "Select",
+      "label": "Jenis Peminjaman",
+      "options": "\nRuang Meeting Fisik\nZoom / Video Conference\nRuang Training\nRuang Presentasi\nAula / Event Space",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "room_name",
+      "fieldtype": "Select",
+      "label": "Nama Ruang / Akun",
+      "options": "\nMeeting Room A (Lt. 1)\nMeeting Room B (Lt. 2)\nMeeting Room C (Lt. 3)\nBoardroom (Lt. 4)\nTraining Room (Lt. 1)\nAula Utama\nZoom Account - HR\nZoom Account - Ops\nZoom Webinar License",
+      "reqd": 1,
+      "depends_on": "eval:doc.booking_type"
+    },
+    {
+      "fieldname": "capacity",
+      "fieldtype": "Int",
+      "label": "Kapasitas Dibutuhkan (orang)"
+    },
+    {
+      "fieldname": "col_break_2",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "booking_date",
+      "fieldtype": "Date",
+      "label": "Tanggal",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "start_time",
+      "fieldtype": "Time",
+      "label": "Waktu Mulai",
+      "reqd": 1
+    },
+    {
+      "fieldname": "end_time",
+      "fieldtype": "Time",
+      "label": "Waktu Selesai",
+      "reqd": 1
+    },
+    {
+      "fieldname": "is_recurring",
+      "fieldtype": "Check",
+      "label": "Berulang (Recurring)"
+    },
+    {
+      "fieldname": "recurring_until",
+      "fieldtype": "Date",
+      "label": "Berulang Hingga",
+      "depends_on": "eval:doc.is_recurring==1"
+    },
+    {
+      "fieldname": "section_participants",
+      "fieldtype": "Section Break",
+      "label": "Peserta & Kebutuhan"
+    },
+    {
+      "fieldname": "agenda",
+      "fieldtype": "Small Text",
+      "label": "Agenda / Tujuan Rapat",
+      "reqd": 1
+    },
+    {
+      "fieldname": "participants_table",
+      "fieldtype": "Table",
+      "label": "Daftar Peserta",
+      "options": "Room Booking Participant"
+    },
+    {
+      "fieldname": "col_break_3",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "equipment_needed",
+      "fieldtype": "MultiSelectPills",
+      "label": "Fasilitas yang Diperlukan",
+      "options": "Proyektor\nWhiteboard\nSpeaker\nKamera\nMikrofon\nKonsumsi\nBreakout Rooms\nRecording"
+    },
+    {
+      "fieldname": "special_request",
+      "fieldtype": "Small Text",
+      "label": "Permintaan Khusus"
+    },
+    {
+      "fieldname": "section_approval",
+      "fieldtype": "Section Break",
+      "label": "Catatan Approval"
+    },
+    {
+      "fieldname": "approval_notes",
+      "fieldtype": "Small Text",
+      "label": "Catatan Admin / Approver",
+      "read_only": 1
+    },
+    {
+      "fieldname": "approved_by",
+      "fieldtype": "Link",
+      "options": "User",
+      "label": "Diproses Oleh",
+      "read_only": 1
+    },
+    {
+      "fieldname": "zoom_link",
+      "fieldtype": "Data",
+      "label": "Link Zoom / Meeting (diisi Admin)",
+      "depends_on": "eval:['Zoom / Video Conference'].includes(doc.booking_type)"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Employee",
+      "read": 1, "write": 1, "create": 1, "submit": 1,
+      "permlevel": 0
+    },
+    {
+      "role": "Department Manager",
+      "read": 1, "write": 1, "submit": 1,
+      "permlevel": 0
+    },
+    {
+      "role": "HR Manager",
+      "read": 1, "write": 1, "submit": 1, "cancel": 1, "delete": 1, "report": 1,
+      "permlevel": 0
+    },
+    {
+      "role": "System Manager",
+      "read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1, "delete": 1,
+      "permlevel": 0
+    }
+  ]
+}

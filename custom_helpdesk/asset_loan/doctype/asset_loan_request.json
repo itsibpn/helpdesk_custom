@@ -1,0 +1,187 @@
+{
+  "name": "Asset Loan Request",
+  "module": "Custom Helpdesk",
+  "doctype": "DocType",
+  "is_submittable": 1,
+  "track_changes": 1,
+  "title_field": "full_name",
+  "naming_rule": "Expression",
+  "autoname": "format:ALR-{YYYY}-{#####}",
+  "fields": [
+    {
+      "fieldname": "section_requester",
+      "fieldtype": "Section Break",
+      "label": "Data Pemohon"
+    },
+    {
+      "fieldname": "employee",
+      "fieldtype": "Link",
+      "options": "Employee",
+      "label": "Karyawan",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "full_name",
+      "fieldtype": "Data",
+      "label": "Nama Lengkap",
+      "fetch_from": "employee.employee_name",
+      "read_only": 1
+    },
+    {
+      "fieldname": "department",
+      "fieldtype": "Link",
+      "options": "Department",
+      "label": "Departemen",
+      "fetch_from": "employee.department",
+      "read_only": 1
+    },
+    {
+      "fieldname": "col_break_1",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "manager",
+      "fieldtype": "Link",
+      "options": "Employee",
+      "label": "Atasan Langsung",
+      "fetch_from": "employee.reports_to",
+      "read_only": 1
+    },
+    {
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "label": "Status",
+      "options": "Draft\nPending Approval\nApproved\nRejected\nReturned",
+      "default": "Draft",
+      "read_only": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1
+    },
+    {
+      "fieldname": "section_asset",
+      "fieldtype": "Section Break",
+      "label": "Detail Aset"
+    },
+    {
+      "fieldname": "asset_type",
+      "fieldtype": "Select",
+      "label": "Jenis Aset",
+      "options": "\nAlat Tulis Kantor\nLaptop / Komputer\nProyektor\nKamera / Peralatan Foto\nAlat Ukur / Survey\nKendaraan Roda 2\nKendaraan Roda 4\nTruk / Kendaraan Berat\nPeralatan Lapangan\nLainnya",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "asset_name",
+      "fieldtype": "Data",
+      "label": "Nama / Nomor Aset Spesifik",
+      "description": "Contoh: Avanza B 1234 XY, Laptop Dell Seri 003"
+    },
+    {
+      "fieldname": "quantity",
+      "fieldtype": "Int",
+      "label": "Jumlah",
+      "default": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "col_break_2",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "loan_start_date",
+      "fieldtype": "Date",
+      "label": "Tanggal Mulai Pinjam",
+      "reqd": 1
+    },
+    {
+      "fieldname": "loan_end_date",
+      "fieldtype": "Date",
+      "label": "Tanggal Kembali",
+      "reqd": 1
+    },
+    {
+      "fieldname": "duration_days",
+      "fieldtype": "Int",
+      "label": "Durasi (Hari)",
+      "read_only": 1
+    },
+    {
+      "fieldname": "section_purpose",
+      "fieldtype": "Section Break",
+      "label": "Keperluan & Keterangan"
+    },
+    {
+      "fieldname": "purpose",
+      "fieldtype": "Small Text",
+      "label": "Tujuan Peminjaman",
+      "reqd": 1
+    },
+    {
+      "fieldname": "destination",
+      "fieldtype": "Data",
+      "label": "Lokasi / Tujuan Penggunaan"
+    },
+    {
+      "fieldname": "col_break_3",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "attachment",
+      "fieldtype": "Attach",
+      "label": "Lampiran (opsional)"
+    },
+    {
+      "fieldname": "section_approval",
+      "fieldtype": "Section Break",
+      "label": "Catatan Approval"
+    },
+    {
+      "fieldname": "approval_notes",
+      "fieldtype": "Small Text",
+      "label": "Catatan Atasan",
+      "read_only": 1
+    },
+    {
+      "fieldname": "approved_by",
+      "fieldtype": "Link",
+      "options": "User",
+      "label": "Disetujui / Ditolak Oleh",
+      "read_only": 1
+    },
+    {
+      "fieldname": "approval_date",
+      "fieldtype": "Datetime",
+      "label": "Tanggal Keputusan",
+      "read_only": 1
+    },
+    {
+      "fieldname": "actual_return_date",
+      "fieldtype": "Date",
+      "label": "Tanggal Pengembalian Aktual",
+      "depends_on": "eval:doc.status=='Approved'"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Employee",
+      "read": 1, "write": 1, "create": 1, "submit": 1,
+      "permlevel": 0
+    },
+    {
+      "role": "Department Manager",
+      "read": 1, "write": 1, "submit": 1, "cancel": 1,
+      "permlevel": 0
+    },
+    {
+      "role": "HR Manager",
+      "read": 1, "write": 1, "submit": 1, "cancel": 1, "delete": 1, "report": 1,
+      "permlevel": 0
+    },
+    {
+      "role": "System Manager",
+      "read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1, "delete": 1,
+      "permlevel": 0
+    }
+  ]
+}

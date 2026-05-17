@@ -1,0 +1,201 @@
+[
+  {
+    "name": "Asset Loan Workflow",
+    "document_type": "Asset Loan Request",
+    "is_active": 1,
+    "send_email_alert": 1,
+    "states": [
+      {
+        "state": "Draft",
+        "doc_status": "0",
+        "allow_edit": "Employee",
+        "style": "Primary"
+      },
+      {
+        "state": "Pending Approval",
+        "doc_status": "1",
+        "allow_edit": "Department Manager",
+        "style": "Warning",
+        "message": "Permintaan peminjaman menunggu approval atasan."
+      },
+      {
+        "state": "Approved",
+        "doc_status": "1",
+        "allow_edit": "HR Manager",
+        "style": "Success",
+        "message": "Peminjaman telah disetujui. Silakan ambil aset ke bagian GA/Logistik."
+      },
+      {
+        "state": "Rejected",
+        "doc_status": "1",
+        "allow_edit": "HR Manager",
+        "style": "Danger",
+        "message": "Permintaan ditolak. Lihat catatan atasan untuk penjelasan."
+      },
+      {
+        "state": "Returned",
+        "doc_status": "1",
+        "allow_edit": "HR Manager",
+        "style": "Secondary"
+      }
+    ],
+    "transitions": [
+      {
+        "state": "Draft",
+        "action": "Submit",
+        "next_state": "Pending Approval",
+        "allowed": "Employee",
+        "allow_self_approval": 1
+      },
+      {
+        "state": "Pending Approval",
+        "action": "Approve",
+        "next_state": "Approved",
+        "allowed": "Department Manager"
+      },
+      {
+        "state": "Pending Approval",
+        "action": "Reject",
+        "next_state": "Rejected",
+        "allowed": "Department Manager",
+        "condition": "doc.approval_notes"
+      },
+      {
+        "state": "Approved",
+        "action": "Mark Returned",
+        "next_state": "Returned",
+        "allowed": "HR Manager"
+      }
+    ]
+  },
+
+  {
+    "name": "Room Booking Workflow",
+    "document_type": "Room Booking Request",
+    "is_active": 1,
+    "send_email_alert": 1,
+    "states": [
+      {
+        "state": "Draft",
+        "doc_status": "0",
+        "allow_edit": "Employee",
+        "style": "Primary"
+      },
+      {
+        "state": "Pending Approval",
+        "doc_status": "1",
+        "allow_edit": "HR Manager",
+        "style": "Warning"
+      },
+      {
+        "state": "Approved",
+        "doc_status": "1",
+        "allow_edit": "HR Manager",
+        "style": "Success"
+      },
+      {
+        "state": "Rejected",
+        "doc_status": "1",
+        "allow_edit": "HR Manager",
+        "style": "Danger"
+      },
+      {
+        "state": "Cancelled",
+        "doc_status": "2",
+        "allow_edit": "HR Manager",
+        "style": "Secondary"
+      }
+    ],
+    "transitions": [
+      {
+        "state": "Draft",
+        "action": "Submit",
+        "next_state": "Pending Approval",
+        "allowed": "Employee",
+        "allow_self_approval": 1
+      },
+      {
+        "state": "Pending Approval",
+        "action": "Approve",
+        "next_state": "Approved",
+        "allowed": "HR Manager"
+      },
+      {
+        "state": "Pending Approval",
+        "action": "Reject",
+        "next_state": "Rejected",
+        "allowed": "HR Manager"
+      }
+    ]
+  },
+
+  {
+    "name": "Leave Request Workflow",
+    "document_type": "Leave Request",
+    "is_active": 1,
+    "send_email_alert": 1,
+    "states": [
+      {
+        "state": "Draft",
+        "doc_status": "0",
+        "allow_edit": "Employee",
+        "style": "Primary"
+      },
+      {
+        "state": "Pending Approval",
+        "doc_status": "1",
+        "allow_edit": "Department Manager",
+        "style": "Warning",
+        "message": "Pengajuan cuti menunggu persetujuan atasan langsung."
+      },
+      {
+        "state": "Approved",
+        "doc_status": "1",
+        "allow_edit": "HR Manager",
+        "style": "Success",
+        "message": "Cuti disetujui. Selamat berlibur!"
+      },
+      {
+        "state": "Rejected",
+        "doc_status": "1",
+        "allow_edit": "HR Manager",
+        "style": "Danger",
+        "message": "Pengajuan cuti ditolak. Hubungi atasan Anda."
+      },
+      {
+        "state": "Cancelled",
+        "doc_status": "2",
+        "allow_edit": "HR Manager",
+        "style": "Secondary"
+      }
+    ],
+    "transitions": [
+      {
+        "state": "Draft",
+        "action": "Submit",
+        "next_state": "Pending Approval",
+        "allowed": "Employee",
+        "allow_self_approval": 1
+      },
+      {
+        "state": "Pending Approval",
+        "action": "Approve",
+        "next_state": "Approved",
+        "allowed": "Department Manager"
+      },
+      {
+        "state": "Pending Approval",
+        "action": "Reject",
+        "next_state": "Rejected",
+        "allowed": "Department Manager",
+        "condition": "doc.approval_notes"
+      },
+      {
+        "state": "Approved",
+        "action": "Cancel",
+        "next_state": "Cancelled",
+        "allowed": "HR Manager"
+      }
+    ]
+  }
+]
